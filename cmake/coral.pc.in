@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: coral
+Description: @PROJECT_DESCRIPTION@
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lcoral -lpthread
+Cflags: -pthread -I${includedir} -I${includedir}/coral -I${includedir}/coral/core -I${includedir}/coral/types -I${includedir}/coral/utility -I${includedir}/coral/data -I${includedir}/coral/io -I${includedir}/coral/concurrency -I${includedir}/coral/system -I${includedir}/coral/net -I${includedir}/coral/db

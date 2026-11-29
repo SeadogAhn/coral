@@ -1,0 +1,11 @@
+add_executable(coral_basic_demo basic_common_demo.cpp)
+target_link_libraries(coral_basic_demo PRIVATE coral::coral)
+coral_apply_compiler_options(coral_basic_demo)
+
+add_executable(coral_concurrency_demo concurrency_pipeline_demo.cpp)
+target_link_libraries(coral_concurrency_demo PRIVATE coral::coral)
+coral_apply_compiler_options(coral_concurrency_demo)
+
+add_executable(coral_tcp_echo_demo tcp_echo_demo.cpp)
+target_link_libraries(coral_tcp_echo_demo PRIVATE coral::coral)
+coral_apply_compiler_options(coral_tcp_echo_demo)

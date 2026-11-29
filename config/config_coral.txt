@@ -1,0 +1,33 @@
+#==============================================================================
+# File Name   : config_coral.txt
+# Description : Default runtime configuration file for Coral library (v2.0)
+# Supports    : Both flat KEY=VALUE and [section] INI keys, plus ${ENV_VAR}
+#==============================================================================
+
+[database]
+DB_PRC_LIMIT_TIME = 60
+DB_POOL_MIN_SIZE = 2
+DB_POOL_MAX_SIZE = 16
+
+[ftp]
+FTP_LOOP_LIMIT = 5
+FTP_TIMEOUT_LIMIT = 5
+
+[network]
+NET_SERVER_LISTENER = 64
+NET_SERVER_USING_THREAD_POOL = TRUE
+NET_SERVER_THREAD_POOL = 16
+NET_IO_TIMEOUT_MS = 30000
+
+[logging]
+LOG_LEVEL = INFORM
+LOG_MAX_FILE_SIZE_MB = 50
+LOG_ASYNC = FALSE
+
+# Legacy flat keys (maintained for backward compatibility)
+DB_PRC_LIMIT_TIME = 60
+FTP_LOOP_LIMIT = 5
+FTP_TIMEOUT_LIMIT = 5
+NET_SERVER_LISTENER = 64
+NET_SERVER_USING_THREAD_POOL = TRUE
+NET_SERVER_THREAD_POOL = 16
