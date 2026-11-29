@@ -11,7 +11,7 @@
 2. **[코어 및 타입 시스템 매뉴얼 (CORE_AND_TYPES.md)](./CORE_AND_TYPES.md)**  
    플랫폼 추상화, 버전/환경 경로, 예외 계층, `result<T, E>`, `scope_guard`(`CORAL_DEFER`), 기하(`point`, `rect`), 연속 메모리 행렬(`mat_2d`, `mat_3d`), 바이너리 직렬화(`byte_buffer`, `net_msg_t`)
 3. **[유틸리티 및 구조화 데이터 매뉴얼 (UTILITY_AND_DATA.md)](./UTILITY_AND_DATA.md)**  
-   문자열 가공, 인코딩 및 암호 해시(`URL`, `Hex`, `Base64`, `CRC32`, `FNV-1a`, `SHA-256`), 시간·스톱워치·`rate_limiter`, Welford 통계, 난수·`UUID v4`·`Snowflake ID`, `cli_parser`, `json`, `csv`, `lru_cache`
+   문자열 가공, 인코딩 및 암호 해시(`URL`, `Hex`, `Base64`, `CRC32`, `FNV-1a`, `SHA-256`), 시간·스톱워치·`rate_limiter`, Welford 통계, 난수·`UUID v4`·`Snowflake ID`, `cli_parser`, `json`, `xml`, `csv`, `lru_cache`
 4. **[동시성 및 병렬 처리 매뉴얼 (CONCURRENCY.md)](./CONCURRENCY.md)**  
    협력적 중지 `thread`, 락 전략(`thread_lock`, `rw_lock`, `spin_lock`, `synchronized<elem_t>`), `blocking_queue`, 세마포어·래치·배리어, 우선순위·병렬 `thread_pool`(`parallel_for`), `timer_scheduler`, `event_bus`, `object_pool`
 5. **[시스템·파일 I/O·네트워크·DB 매뉴얼 (SYSTEM_IO_NET_DB.md)](./SYSTEM_IO_NET_DB.md)**  
@@ -28,7 +28,7 @@ flowchart LR
     CORE["core\n(platform, result, scope_guard)"] --> TYPES["types\n(mat_2d/3d, byte_buffer)"]
     CORE --> CONC["concurrency\n(locks, thread_pool, queue, event_bus)"]
     TYPES & CONC --> UTIL["utility\n(string, sha256, datetime, cli)"]
-    UTIL --> DATA["data\n(json, csv, lru_cache)"]
+    UTIL --> DATA["data\n(json, xml, csv, lru_cache)"]
     UTIL & CONC --> SYS["system\n(config, log, process, sys_info)"]
     SYS --> IO["io\n(file_object, watcher, curl)"]
     SYS & TYPES --> NET["net\n(net_server, net_client)"]

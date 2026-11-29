@@ -10,7 +10,7 @@
 - **`src/` 통합 도메인 아키텍처**: 모든 헤더(`.h`)와 구현(`.cpp`)을 9개 핵심 도메인(`core`, `types`, `utility`, `data`, `io`, `concurrency`, `system`, `net`, `db`)으로 체계화했습니다.
 - **풍부한 내장 공용 컴포넌트**:
   - **Core & Types**: `result<value_t, error_t>`, `scope_guard`(`CORAL_DEFER`), 연속 메모리 `mat_2d`/`mat_3d`, 엔디안 안전 `byte_buffer`, 프레임 기반 `net_msg_t`
-  - **Utility & Data**: 무할당 `string_view` 가공, `Base64`/`Hex`/`URL` 인코딩, 자체 내장 `SHA-256`/`CRC32`/`FNV-1a`, Welford 통계, `UUID v4` & `Snowflake ID`, `rate_limiter`, `cli_parser`, 표준 `json` & `csv` 파서/직렬화기, TTL 지원 `lru_cache`
+  - **Utility & Data**: 무할당 `string_view` 가공, `Base64`/`Hex`/`URL` 인코딩, 자체 내장 `SHA-256`/`CRC32`/`FNV-1a`, Welford 통계, `UUID v4` & `Snowflake ID`, `rate_limiter`, `cli_parser`, 표준 `json` · `xml` · `csv` 파서/직렬화기, TTL 지원 `lru_cache`
   - **Concurrency**: `rw_lock`, TTAS `spin_lock`, `synchronized<elem_t>`, 협력적 `thread`, MPMC `blocking_queue`, 세마포어/래치/배리어, 우선순위 & `parallel_for` 지원 `thread_pool`, `timer_scheduler`, `event_bus`, `object_pool`
   - **System, IO, Net & DB**: INI/`${ENV}` 치환 `config`, 크기 로테이션·비동기 `log_manager`, `process_runner`, `sys_info`, `signal_handler`, 원자적 쓰기 `file_object`, `file_watcher`, 크로스 플랫폼 TCP `net_server`/`net_client`, 범용 `connection_pool` 및 `ora_dbm`/`vec_dbm`/`file_trans`
 

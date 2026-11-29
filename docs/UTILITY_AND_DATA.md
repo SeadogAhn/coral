@@ -111,7 +111,7 @@ int main(int argc, char* argv[]) {
 
 ---
 
-## 6. 구조화 데이터 및 캐시 (`json.h`, `csv.h`, `lru_cache.h`)
+## 6. 구조화 데이터 및 캐시 (`json.h`, `xml.h`, `csv.h`, `lru_cache.h`)
 
 ### `coral::json`
 유니코드 서러게이트 페어(`\uXXXX`)까지 완벽히 처리하는 RFC 8259 표준 JSON DOM 파서/빌더입니다.
@@ -125,6 +125,34 @@ int tls_port     = static_cast<int>(cfg["ports"][1].as_int());
 
 cfg["updated"] = true;
 std::string pretty = cfg.dump(2);
+```
+
+### `coral::xml_document` & `coral::xml_node`
+외부 의존성 없이 XML 1.0 표준(선언문, 네임스페이스, CDATA, 주석, 표준·수치 유니코드 엔티티, XXE/최대 깊이 방어)을 지원하며, XPath-lite 경로 질의(`find_first`, `find_all`, `path_text`)와 `coral::json` 직접 변환(`to_json()`)을 제공합니다.
+
+```cpp
+#include <coral/data/xml.h>
+
+// 1) XML 파싱 및 XPath-lite 경로·속성 필터 질의
+auto doc = coral::xml_document::parse(R"(
+    <?xml version="1.0" encoding="UTF-8"?>
+    <services>
+        <service id="auth" enabled="true"><port>8443</port></service>
+        <service id="api"  enabled="true"><port>9443</port></service>
+    </services>
+)");
+
+std::string api_port = doc.path_text("service[@id='api']/port", "8080"); // "9443"
+for (const coral::xml_node* svc : doc.find_all("//service[@enabled='true']")) {
+    std::string id = svc->attr("id");
+}
+
+// 2) DOM 빌더, 원자적 파일 저장 및 JSON 변환
+coral::xml_node root("report");
+root.set_attr("version", 1).add_element("summary", "정상 동작");
+coral::xml_document out_doc(std::move(root));
+out_doc.save_file("report.xml");
+coral::json as_json = out_doc.to_json();
 ```
 
 ### `coral::csv_document`

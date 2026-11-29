@@ -159,3 +159,109 @@ CORAL_TEST(utility_data, json_csv_lru_and_compression) {
     CORAL_EXPECT_EQ(coral::file_object::read_all_text(out_bz_file), bz_payload);
 #endif
 }
+
+CORAL_TEST(utility_data, xml_dom_xpath_json_and_validation) {
+    // 1. Parse XML with UTF-8 BOM, declaration, DOCTYPE, comments, PI, namespaces, entities & CDATA
+    const std::string raw_xml =
+        "\xEF\xBB\xBF"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        "<!-- System configuration -->\n"
+        "<!DOCTYPE ns:config [\n"
+        "  <!ELEMENT ns:config ANY>\n"
+        "]>\n"
+        "<?xml-stylesheet type=\"text/xsl\" href=\"style.xsl\"?>\n"
+        "<ns:config xmlns:ns=\"https://coral.example/ns\" env='production' revision=\"42\">\n"
+        "  <services>\n"
+        "    <service id=\"auth\" enabled=\"true\" weight=\"1.5\">\n"
+        "      <host>auth.internal</host>\n"
+        "      <port>8443</port>\n"
+        "      <label>&#44032;&#xB098; &amp; &lt;Core&gt; &#x1F680;</label>\n"
+        "    </service>\n"
+        "    <service id=\"billing\" enabled=\"false\" weight=\"0.5\">\n"
+        "      <host>billing.internal</host>\n"
+        "      <port>9443</port>\n"
+        "      <query><![CDATA[SELECT * FROM ledger WHERE amount < 1000 && status != 'void']]></query>\n"
+        "    </service>\n"
+        "  </services>\n"
+        "  <empty_flag mode=\"fast\"/>\n"
+        "</ns:config>\n";
+
+    coral::xml_parse_options parse_opts;
+    parse_opts.preserve_comments = true;
+    auto doc = coral::xml_document::parse(raw_xml, parse_opts);
+
+    CORAL_EXPECT_TRUE(doc.has_root());
+    CORAL_EXPECT_EQ(doc.version(), "1.0");
+    CORAL_EXPECT_EQ(doc.encoding(), "UTF-8");
+    CORAL_EXPECT_EQ(doc.prolog_nodes().size(), 2u);
+    CORAL_EXPECT_EQ(doc.root().name(), "ns:config");
+    CORAL_EXPECT_EQ(doc.root().prefix(), "ns");
+    CORAL_EXPECT_EQ(doc.root().local_name(), "config");
+    CORAL_EXPECT_EQ(doc.root().attr("env"), "production");
+    CORAL_EXPECT_EQ(doc.root().attr_int("revision"), 42);
+
+    // 2. XPath-lite queries (anchored, indexed, attribute predicate, descendant `//`, wildcard `*`)
+    CORAL_EXPECT_EQ(doc.path_text("/ns:config/services/service[@id='auth']/host"), "auth.internal");
+    CORAL_EXPECT_EQ(doc.path_text("services/service[1]/host"), "billing.internal");
+
+    const auto* auth_node = doc.find_first("//service[@id='auth']");
+    CORAL_EXPECT_TRUE(auth_node != nullptr);
+    CORAL_EXPECT_TRUE(auth_node->attr_bool("enabled"));
+    CORAL_EXPECT_NEAR(auth_node->attr_double("weight"), 1.5, 1e-9);
+    CORAL_EXPECT_EQ(auth_node->child("port")->text_int(), 8443);
+    CORAL_EXPECT_EQ(auth_node->child_text("label"), "가나 & <Core> 🚀");
+
+    const auto* billing_node = doc.find_first("services/service[@id='billing']");
+    CORAL_EXPECT_TRUE(billing_node != nullptr);
+    CORAL_EXPECT_FALSE(billing_node->attr_bool("enabled", true));
+    CORAL_EXPECT_EQ(
+        billing_node->child_text("query"),
+        "SELECT * FROM ledger WHERE amount < 1000 && status != 'void'");
+
+    const auto all_services = doc.find_all("//service");
+    CORAL_EXPECT_EQ(all_services.size(), 2u);
+    CORAL_EXPECT_EQ(doc.find_all("services/*").size(), 2u);
+
+    // 3. Programmatic DOM builder, serialization round-trip, atomic file save/load & JSON interop
+    coral::xml_node custom_root("catalog");
+    custom_root.set_attr("version", 2).set_attr("active", true);
+    auto& item1 = custom_root.add_element("item");
+    item1.set_attr("sku", "A-100").add_element("price", "19.99");
+    auto& item2 = custom_root.add_element("item");
+    item2.set_attr("sku", "B-200").add_element("price", "29.50");
+    custom_root.add_element("script").add_cdata("a < b && seq == ']]>'");
+
+    coral::xml_document built_doc(std::move(custom_root));
+    const std::string xml_dir =
+        (std::filesystem::temp_directory_path() / ("coral_xml_" + coral::uuid_v4())).generic_string();
+    CORAL_EXPECT_TRUE(coral::create_directories(xml_dir));
+    CORAL_DEFER({
+        std::error_code ec;
+        std::filesystem::remove_all(xml_dir, ec);
+    });
+
+    const std::string xml_path = xml_dir + "/catalog.xml";
+    built_doc.save_file(xml_path);
+    const auto reloaded = coral::xml_document::load_file(xml_path);
+    CORAL_EXPECT_EQ(reloaded.path_text("item[@sku='B-200']/price"), "29.50");
+    CORAL_EXPECT_EQ(reloaded.path_text("script"), "a < b && seq == ']]>'");
+
+    const coral::json as_json = reloaded.to_json();
+    CORAL_EXPECT_EQ(as_json["catalog"]["@attributes"]["version"].as_string(), "2");
+    CORAL_EXPECT_TRUE(as_json["catalog"]["item"].is_array());
+    CORAL_EXPECT_EQ(as_json["catalog"]["item"].size(), 2u);
+    CORAL_EXPECT_EQ(as_json["catalog"]["item"][0]["price"].as_string(), "19.99");
+
+    // 4. Malformed XML & nesting depth limit validation
+    CORAL_EXPECT_TRUE(coral::xml_document::try_parse("<a><b></a>").is_err());
+    CORAL_EXPECT_TRUE(coral::xml_document::try_parse("<a id='1' id='2'/>").is_err());
+    CORAL_EXPECT_TRUE(coral::xml_document::try_parse("<a><!-- invalid -- comment --></a>").is_err());
+    CORAL_EXPECT_TRUE(coral::xml_document::try_parse("<a>&unknown_entity;</a>").is_err());
+    CORAL_EXPECT_TRUE(coral::xml_document::try_parse("<a/><b/>").is_err());
+
+    coral::xml_parse_options shallow_opts;
+    shallow_opts.max_depth = 3;
+    CORAL_EXPECT_THROWS(
+        coral::xml_document::parse("<a><b><c><d>too deep</d></c></b></a>", shallow_opts),
+        coral::parse_error);
+}

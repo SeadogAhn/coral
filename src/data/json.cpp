@@ -417,6 +417,16 @@ json& json::operator[](const std::string& key) {
     return as_object()[key];
 }
 
+const json& json::operator[](const std::string& key) const noexcept {
+    static const json null_json{};
+    if (!is_object()) {
+        return null_json;
+    }
+    const auto& obj = std::get<object_t>(storage_);
+    const auto it = obj.find(key);
+    return (it != obj.end()) ? it->second : null_json;
+}
+
 const json& json::at(const std::string& key) const {
     const auto& obj = as_object();
     auto it = obj.find(key);

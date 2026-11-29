@@ -132,6 +132,7 @@ set(CORAL_PUBLIC_HEADERS
     # data
     src/data/json.h
     src/data/csv.h
+    src/data/xml.h
     src/data/lru_cache.h
     # io
     src/io/file_object.h
@@ -172,6 +173,7 @@ set(CORAL_SOURCES
     src/utility/cli_parser.cpp
     src/data/json.cpp
     src/data/csv.cpp
+    src/data/xml.cpp
     src/io/file_object.cpp
     src/io/file_watcher.cpp
     src/io/file_trans.cpp

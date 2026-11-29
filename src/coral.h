@@ -34,6 +34,7 @@
 // Structured data & caching
 #include "json.h"
 #include "csv.h"
+#include "xml.h"
 #include "lru_cache.h"
 
 // Concurrency & async primitives

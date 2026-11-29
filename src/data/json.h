@@ -89,6 +89,7 @@ public:
     bool contains(const std::string& key) const noexcept;
 
     json& operator[](const std::string& key);
+    const json& operator[](const std::string& key) const noexcept;
     const json& at(const std::string& key) const;
 
     json& operator[](size_t index);
